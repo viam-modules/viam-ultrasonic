@@ -5,36 +5,40 @@ on:
     branches:
       - main
     paths:
-      - '**/**.go'
+      - "**/**.go"
+      - "go.mod"
+      - "go.sum"
   pull_request:
     paths:
-      - '**/**.go'
-      - 'Makefile'
-      - '.github/workflows/quality-checks.yml'
+      - "**/**.go"
+      - "Makefile"
+      - ".github/workflows/quality-checks.yml"
+      - "go.mod"
+      - "go.sum"
 
 jobs:
   quality-checks:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version-file: go.mod
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
 
-    - name: Install dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y libnlopt-dev
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnlopt-dev
 
-    - name: Check gofmt
-      run: |
-        if [ -n "$(gofmt -d .)" ]; then
-          echo "gofmt is unhappy with your code quality!! Please run 'make lint' and commit the changes."
-          exit 1
-        fi
+      - name: Check gofmt
+        run: |
+          if [ -n "$(gofmt -d .)" ]; then
+            echo "gofmt is unhappy with your code quality!! Please run 'make lint' and commit the changes."
+            exit 1
+          fi
 
-    - name: Run unit tests
-      run: make test
+      - name: Run unit tests
+        run: make test
