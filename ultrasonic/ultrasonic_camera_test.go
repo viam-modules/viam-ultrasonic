@@ -16,7 +16,7 @@ import (
 func TestUltrasonicCameraLifecycle(t *testing.T) {
 	deps := make(resource.Dependencies)
 	mockGPIOPin := &inject.GPIOPin{
-		SetFunc: func(ctx context.Context, high bool, _ map[string]interface{}) error {
+		SetFunc: func(ctx context.Context, high bool, _ map[string]any) error {
 			return nil
 		},
 	}

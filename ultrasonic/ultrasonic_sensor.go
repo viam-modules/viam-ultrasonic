@@ -73,7 +73,7 @@ func newSensor(
 	s.cancelCtx = cancelCtx
 	s.cancelFunc = cancelFunc
 
-	s.board, err = board.FromDependencies(deps, nativeConf.Board)
+	s.board, err = board.FromProvider(deps, nativeConf.Board)
 	if err != nil {
 		return nil, fmt.Errorf("ultrasonic: cannot find board %q", nativeConf.Board)
 	}
@@ -121,7 +121,7 @@ func (s *usSensor) namedError(err error) error {
 }
 
 // Readings returns the calculated distance.
-func (s *usSensor) Readings(ctx context.Context, extra map[string]interface{}) (map[string]interface{}, error) {
+func (s *usSensor) Readings(ctx context.Context, extra map[string]any) (map[string]any, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -136,7 +136,10 @@ func (s *usSensor) Readings(ctx context.Context, extra map[string]interface{}) (
 		return nil, fmt.Errorf("%w. ultrasonic: cannot grab gpio %q", err, s.config.TriggerPin)
 	}
 
-	s.board.StreamTicks(ctx, []board.DigitalInterrupt{echoInterrupt}, s.ticksChan, nil)
+	err = s.board.StreamTicks(ctx, []board.DigitalInterrupt{echoInterrupt}, s.ticksChan, nil)
+	if err != nil {
+		return nil, fmt.Errorf("%w. ultrasonic: cannot stream ticks from interrupt %q", err, echoInterrupt.Name())
+	}
 	s.logger.Debug("returning stream ticks")
 
 	// we send a high and a low to the trigger pin 10 microseconds
@@ -154,7 +157,7 @@ func (s *usSensor) Readings(ctx context.Context, extra map[string]interface{}) (
 	var tick board.Tick
 	ticks := make([]board.Tick, 2)
 
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		var signalStr string
 		if i == 0 {
 			signalStr = "sound pulse was emitted"
@@ -177,7 +180,7 @@ func (s *usSensor) Readings(ctx context.Context, extra map[string]interface{}) (
 	// and the speed of sound (343 m/s)
 	secondsElapsed := float64(timeA-timeB) / math.Pow10(9)
 	distMeters := secondsElapsed * 343.0 / 2.0
-	return map[string]interface{}{"distance": distMeters}, nil
+	return map[string]any{"distance": distMeters}, nil
 }
 
 // Close remove interrupt callback of ultrasonic sensor.
